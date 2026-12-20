@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { attachmentSchema, captionSchema, MAX_IMAGE_BYTES, postsSchema } from '../src/features/feed/postSchema.ts'
 import type { Post } from '../src/features/feed/postTypes'
 import { demoPosts } from './demoPosts.ts'
+import type { PostEvents } from './postEvents.ts'
 
 const maxNewPosts = 20
 const multipart = multer({
@@ -29,7 +30,7 @@ function validImage(file: Express.Multer.File): boolean {
   }
 }
 
-export function createDemoApi() {
+export function createDemoApi(events: PostEvents) {
   const app = express()
   const initialPosts = postsSchema.parse(demoPosts)
   const published: Post[] = []
@@ -44,6 +45,7 @@ export function createDemoApi() {
   app.get('/posts', (_request, response) => {
     response.json([...published, ...initialPosts])
   })
+  app.get('/events', events.connectLocal)
 
   app.post('/posts', (request, response, next) => {
     if (!request.is('multipart/form-data')) {
@@ -77,6 +79,9 @@ export function createDemoApi() {
     }
     if (attachment) attachments.set(_id, attachment)
     published.unshift(post)
+    void events.publish({ type: 'post.upserted', post }).catch(() => {
+      console.warn('Could not broadcast a post delta. The post is available in the next snapshot.')
+    })
     response.status(201).json(post)
   })
 

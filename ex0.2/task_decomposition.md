@@ -19,3 +19,21 @@
 | FA04 | Hoàn thành | Playwright kiểm tra preview, dữ liệu sai, lỗi submit và phục hồi bản nháp, thao tác Space và không tràn ngang ở 1440/768/390 px. |
 | FA05 | Hoàn thành | Vitest 6/6 và Playwright 6/6 đạt. |
 | FA06 | Hoàn thành | README có Mermaid, hướng dẫn, kết quả runtime và 2 ảnh thật. Vite preview phục vụ bundle và API demo. |
+
+## Prompt B
+
+| ID | Nhiệm vụ | Tệp | Phụ thuộc | Tiêu chí nghiệm thu | Kiểm chứng |
+| --- | --- | --- | --- | --- | --- |
+| FB01 | Transport và cấu hình | `.env.example`, `src/features/feed/postRealtime.ts`, `server/postEvents.ts`, `vite.config.ts` | FA02 | Có chế độ Pusher và SSE, cleanup đúng thứ tự, secret chỉ ở server | Kiểm thử SDK mock và hai phiên browser |
+| FB02 | Delta merge và race | `src/features/feed/feedSync.ts`, `useFeed.ts` | FB01 | Validate, insert/update/delete/dedupe, sort và replay trước snapshot | Vitest và Playwright |
+| FB03 | Demo tích hợp | `server/demoApi.ts`, `src/features/feed/postApi.ts`, `tests/feed.spec.ts` | FB01–FB02 | Multipart tạo bài và đẩy delta sang phiên khác không GET lại | Chromium, console, keyboard và mobile |
+| FB04 | Bàn giao | `README.md`, `docs/`, `task_decomposition.md` | FB01–FB03 | Mermaid, ảnh runtime, kết quả kiểm tra và commit atomic | Rà soát bằng chứng và staging |
+
+### Trạng thái đã kiểm chứng
+
+| ID | Trạng thái | Bằng chứng |
+| --- | --- | --- |
+| FB01 | Hoàn thành | SDK mock xác nhận đăng ký và thứ tự `unbind_all → unsubscribe → disconnect`. StrictMode chỉ giữ subscription hiện tại. Hai phiên Chromium dùng SSE thật cục bộ. Pusher live chưa xác minh do thiếu cấu hình. |
+| FB02 | Hoàn thành | 10 test Vitest đạt. Delta được áp dụng sau snapshot đang chờ, update/delete đúng ID, duplicate giữ một bản ghi và payload lỗi bị bỏ qua. Chromium xác nhận không GET lại khi nhận delta. |
+| FB03 | Hoàn thành | 8 test Chromium đạt. Native multipart vẫn trả 201 và ảnh đọc lại đúng byte. Hai phiên nhận delta, kiểm tra keyboard, mobile và không ghi nhận lỗi console ở các luồng chính thành công. |
+| FB04 | Hoàn thành | `docs/architecture.mmd`, README, 6 ảnh Prompt B và kết quả typecheck, lint, build. |

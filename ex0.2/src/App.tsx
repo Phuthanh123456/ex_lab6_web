@@ -1,5 +1,6 @@
 import { BookOpen, GraduationCap, LayoutList, PenLine } from 'lucide-react'
 import { Feed } from './features/feed/Feed'
+import { pusherConfigured, realtimeMode } from './features/feed/feedConfig'
 import { PostComposer } from './features/feed/PostComposer'
 import { useFeed } from './features/feed/useFeed'
 
@@ -43,7 +44,11 @@ export function App() {
             <li>Keep personal information private.</li>
             <li>Use JPEG, PNG or WebP images up to 5 MiB.</li>
           </ul>
-          <p className="demo-note">Posts reset when the local demo restarts.</p>
+          <p className="demo-note">
+            {realtimeMode === 'local' ? 'Simulated realtime via local SSE.'
+              : pusherConfigured ? 'Realtime transport: Pusher Channels.' : 'Pusher configuration unavailable.'}
+            {' '}Posts reset when the demo restarts.
+          </p>
         </aside>
       </div>
     </>

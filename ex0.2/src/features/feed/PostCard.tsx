@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Bookmark, Heart } from 'lucide-react'
+import { postMediaUrl } from './feedConfig'
 import type { Post } from './postTypes'
 
 const formatTime = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' })
@@ -20,7 +21,7 @@ export function PostCard({ post }: { post: Post }) {
           </div>
         </header>
         <p className="post-caption">{post.caption}</p>
-        {post.media && <img className="post-image" src={post.media.url} alt={post.media.alt} loading="lazy" />}
+        {post.media && <img className="post-image" src={postMediaUrl(post.media.url)} alt={post.media.alt} loading="lazy" />}
       </div>
       <footer className="post-actions">
         <button className="action" type="button" aria-pressed={liked} onClick={() => setLiked((value) => !value)}>

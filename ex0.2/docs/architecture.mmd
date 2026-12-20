@@ -1,0 +1,12 @@
+flowchart TD
+    Viewer["Browser feed / useFeed"] -->|"Subscribe first"| Transport["Pusher Channels or local SSE adapter"]
+    Transport -->|"Subscription ready or startup timeout"| Initial["Initial GET /posts"]
+    Initial --> API["Express demo API"]
+    API -->|"JSON snapshot"| Schema["Zod post and delta schemas"]
+    Composer["PostComposer"] -->|"Native FormData: caption + optional attachment"| API
+    API -->|"201 with created post"| Schema
+    API -->|"Publish post.upserted"| Transport
+    Transport -->|"Upsert or delete envelope"| Schema
+    Schema -->|"Valid snapshot, response or event"| Merge["feedSync reducer"]
+    Merge -->|"Buffer latest delta per ID until snapshot arrives"| Merge
+    Merge -->|"Deduplicate by _id and sort by createdAt"| Feed["React Feed / PostCard"]

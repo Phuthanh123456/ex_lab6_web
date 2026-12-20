@@ -1,5 +1,6 @@
 import { postSchema, postsSchema } from './postSchema'
 import type { NewPost } from './postTypes'
+import { apiBase } from './feedConfig'
 
 async function readResponse(response: Response): Promise<unknown> {
   if (!response.ok) {
@@ -13,7 +14,7 @@ async function readResponse(response: Response): Promise<unknown> {
 }
 
 export async function getPosts(signal: AbortSignal) {
-  const response = await fetch('/api/posts', { signal })
+  const response = await fetch(`${apiBase}/posts`, { signal })
   const payload = postsSchema.safeParse(await readResponse(response))
   if (!payload.success) throw new Error('The feed returned invalid post data.')
   return payload.data
@@ -24,7 +25,7 @@ export async function createPost({ caption, attachment }: NewPost, signal: Abort
   body.append('caption', caption)
   if (attachment) body.append('attachment', attachment)
 
-  const response = await fetch('/api/posts', { method: 'POST', body, signal })
+  const response = await fetch(`${apiBase}/posts`, { method: 'POST', body, signal })
   const payload = postSchema.safeParse(await readResponse(response))
   if (!payload.success) throw new Error('The server returned an invalid post.')
   return payload.data
