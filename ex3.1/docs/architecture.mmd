@@ -1,0 +1,7 @@
+flowchart LR
+    User -->|Add, toggle, remove or filter| UI["React task board and native controls"]
+    UI -->|Validate or update| Domain["Pure task domain"]
+    Domain -->|Accepted mutation| State["React task collection"]
+    State -->|Render| Derived["Filter and calculate totals and completion"]
+    Derived --> UI
+    Domain --> Tests["Vitest domain tests"]

@@ -1,0 +1,84 @@
+:root {
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+  color: #14283d;
+  background: #f3f7f8;
+  font-synthesis: none;
+  --navy: #14283d;
+  --teal: #086955;
+  --muted: #4d6275;
+  --line: #d4e0e4;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #096e76; outline-offset: 3px; }
+.shell { width: min(67rem, 100% - 3rem); margin-inline: auto; }
+
+.site-header { color: #fff; background: var(--navy); }
+.brand { display: flex; align-items: center; gap: .75rem; min-height: 4.25rem; font-weight: 700; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: .55rem;
+  color: #103c36;
+  background: #a2e5cf;
+  font-size: .8rem;
+}
+
+main { padding-block: clamp(2rem, 5vw, 4rem); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.14; letter-spacing: -.045em; }
+.intro p { margin-top: .75rem; color: var(--muted); }
+
+.overview { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; margin-block: 2rem; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.stats div, .progress-card, .task-panel { background: white; border: 1px solid var(--line); border-radius: .9rem; }
+.stats div, .progress-card { padding: clamp(.65rem, 2.5vw, 1.25rem); }
+.stats dt { font-size: .85rem; color: var(--muted); }
+.stats dd { margin: .2rem 0 0; font-size: clamp(1.5rem, 4vw, 2.35rem); font-weight: 720; line-height: 1.1; }
+.progress-card { align-content: center; background: #e6f4ee; border-color: #c1dfd2; }
+.progress-card div { display: flex; justify-content: space-between; gap: .5rem; }
+.progress-card strong { color: var(--teal); }
+progress { width: 100%; height: .75rem; margin-top: .65rem; accent-color: var(--teal); }
+
+.task-panel { padding: clamp(1rem, 3vw, 2rem); }
+h2 { font-size: 1.45rem; letter-spacing: -.025em; margin-bottom: 1rem; }
+form label, legend { font-weight: 650; font-size: .9rem; }
+.composer { display: grid; grid-template-columns: 1fr auto; gap: .7rem; margin-top: .35rem; }
+.composer input, button { min-height: 2.75rem; border: 1px solid var(--line); border-radius: .55rem; padding: .5rem .85rem; }
+.composer input { min-width: 0; border-color: #899ca9; }
+.composer input[aria-invalid="true"] { border-color: #ae312e; }
+.primary { background: var(--teal); color: white; font-weight: 700; border-color: var(--teal); }
+.primary:hover { background: #075747; }
+.form-detail { display: flex; justify-content: space-between; gap: .75rem; margin-top: .4rem; color: var(--muted); font-size: .8rem; }
+.validation { color: #a12a27; }
+.form-detail span { white-space: nowrap; }
+
+.filters { border: 0; padding: 0; margin: 1.4rem 0 .85rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.filters legend { margin-bottom: .4rem; padding: 0; }
+.filters label { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .65rem; border: 1px solid var(--line); border-radius: .5rem; cursor: pointer; }
+.filters label:has(:checked) { background: #e6f4ee; border-color: #77a99c; }
+input[type="radio"], input[type="checkbox"] { accent-color: var(--teal); margin: 0; flex: none; }
+.task-list { padding: 0; margin: 0; list-style: none; }
+.task-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+.task-label { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; overflow-wrap: anywhere; cursor: pointer; }
+.task-label input { width: 1.1rem; height: 1.1rem; }
+.task-label input:checked + span { text-decoration: line-through; color: var(--muted); }
+.delete { color: #762b2a; background: white; }
+.delete:hover { background: #fff3f2; }
+.empty { padding: 1.25rem 0; border-top: 1px solid var(--line); color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 44rem) {
+  .overview { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 30rem) {
+  .shell { width: calc(100% - 1.5rem); }
+  .composer { grid-template-columns: 1fr; }
+}

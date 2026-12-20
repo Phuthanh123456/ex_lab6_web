@@ -1,0 +1,39 @@
+{
+  "browser": "Chrome 159.0.8154.108",
+  "server": "Vite production preview",
+  "results": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "observed": [
+        "no horizontal overflow",
+        "Tab focuses title",
+        "Enter validates empty title and adds valid title",
+        "ArrowRight selects Active",
+        "Space completes task and restores focus",
+        "progress reaches 50%",
+        "keyboard Delete restores focus",
+        "completed filter shows empty state and progress is 0%"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "observed": [
+        "no horizontal overflow",
+        "Tab focuses title",
+        "Enter validates empty title and adds valid title",
+        "ArrowRight selects Active",
+        "Space completes task and restores focus",
+        "progress reaches 50%",
+        "keyboard Delete restores focus",
+        "completed filter shows empty state and progress is 0%"
+      ]
+    }
+  ],
+  "consoleErrors": []
+}
