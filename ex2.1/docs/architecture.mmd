@@ -1,0 +1,13 @@
+flowchart LR
+    Host["MCP host / SDK client"] <-->|"JSON-RPC over stdin/stdout"| Stdio["v2 serveStdio"]
+    Stdio --> Tools["McpServer.registerTool"]
+    Tools --> Input["Zod v4 input validation"]
+    Input --> Policy["Workspace root and path policy"]
+    Policy --> Files["Bounded directory listing / UTF-8 file read"]
+    Files --> AST["TypeScript AST for inspect_component"]
+    Files --> Output["Zod v4 output schema"]
+    AST --> Output
+    Policy --> Error["Structured workspace error + isError"]
+    Files --> Error
+    Output --> Stdio
+    Error --> Stdio

@@ -1,0 +1,29 @@
+{
+  "protocolRevision": "2026-07-28",
+  "transport": "stdio",
+  "serverVersion": "0.1.0",
+  "tools": [
+    {
+      "name": "list_workspace",
+      "inputSchema": "object",
+      "outputSchema": "object"
+    },
+    {
+      "name": "read_workspace_file",
+      "inputSchema": "object",
+      "outputSchema": "object"
+    },
+    {
+      "name": "inspect_component",
+      "inputSchema": "object",
+      "outputSchema": "object"
+    }
+  ],
+  "read": {
+    "path": "src/index.ts",
+    "bytes": 469
+  },
+  "denied": "PATH_DENIED",
+  "missing": "NOT_FOUND",
+  "protocolErrors": 0
+}
