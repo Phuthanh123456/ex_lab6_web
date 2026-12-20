@@ -1,0 +1,18 @@
+flowchart TD
+    CLI["npm run qa:local"] --> Copy["Temporary fixture copy · loopback HTTP"]
+    Copy --> PW["Playwright MCP · accessibility and keyboard"]
+    Copy --> CD["Chrome DevTools MCP · console, network and timing"]
+    PW --> Agent["AI SDK ToolLoopAgent · max 20 steps"]
+    CD --> Evidence["Execution evidence JSON"]
+    Agent --> Model["Mock by default · Gemini through AI SDK with opt-in"]
+    Agent --> Inspect["inspectSource"]
+    Inspect --> Custom["Exercise 2.1 MCP · stdio read"]
+    CLI --> Bridge["Google GenAI mcpToTool · loopback Streamable HTTP"]
+    Bridge --> CustomHTTP["Exercise 2.1 MCP · HTTP declaration discovery"]
+    Agent --> Proposal["proposePatch · exact context and diff"]
+    Proposal --> Review{"Explicit developer decision"}
+    Review -->|Rejected or missing| Evidence
+    Review -->|Approved by proposal ID| Apply["Host applies once to temporary copy"]
+    Apply --> Verify["File verification and Playwright snapshot"]
+    Verify --> Evidence
+    Evidence --> Cleanup["Close browsers, MCP sessions and HTTP · remove temporary copy"]

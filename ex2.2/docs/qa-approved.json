@@ -1,0 +1,64 @@
+{
+  "mode": "mock",
+  "url": "http://127.0.0.1:57604/",
+  "browser": {
+    "accessibility": "### Page\n- Page URL: http://127.0.0.1:57604/\n- Page Title: Campus Study Desk — QA fixture\n### Snapshot r1\n```yaml\n- main [ref=e2]:\n  - heading \"Campus Study Desk\" [level=1] [ref=e3]\n  - paragraph [ref=e4]: QA fixture. Enter a study topic to prepare your session.\n  - generic [ref=e5]:\n    - textbox [ref=e6]\n    - button \"Save topic\" [ref=e7]\n  - status\n```",
+    "focused": "### Page\n- Page URL: http://127.0.0.1:57604/\n- Page Title: Campus Study Desk — QA fixture\n### Snapshot r2\n```yaml\n- main [ref=e2]:\n  - heading \"Campus Study Desk\" [level=1] [ref=e3]\n  - paragraph [ref=e4]: QA fixture. Enter a study topic to prepare your session.\n  - generic [ref=e5]:\n    - textbox [active] [ref=e6]\n    - button \"Save topic\" [ref=e7]\n  - status\n```",
+    "submitted": "### Page\n- Page URL: http://127.0.0.1:57604/\n- Page Title: Campus Study Desk — QA fixture\n### Snapshot r3\n```yaml\n- main [ref=e2]:\n  - heading \"Campus Study Desk\" [level=1] [ref=e3]\n  - paragraph [ref=e4]: QA fixture. Enter a study topic to prepare your session.\n  - generic [ref=e5]:\n    - textbox [ref=e6]\n    - button \"Save topic\" [active] [ref=e7]\n  - status [ref=e8]: Study topic saved.\n```",
+    "consoleErrors": "## Console messages\n<no console messages found>",
+    "network": "## Network requests\nShowing 1-4 of 4 (Page 1 of 1).\nreqid=1 GET http://127.0.0.1:57604/ [200]\nreqid=2 GET http://127.0.0.1:57604/style.css [200]\nreqid=3 GET http://127.0.0.1:57604/app.js [200]\nreqid=4 GET http://127.0.0.1:57604/favicon.ico [204]",
+    "requestDetails": "## Request http://127.0.0.1:57604/style.css\nStatus: 200\n### Request Headers\n- sec-ch-ua-platform:\"Windows\"\n- referer:http://127.0.0.1:57604/\n- user-agent:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36\n- sec-ch-ua:\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"\n- sec-ch-ua-mobile:?0\n- accept:text/css,*/*;q=0.1\n- accept-encoding:gzip, deflate, br, zstd\n- accept-language:en-US,en;q=0.9\n- connection:keep-alive\n- host:127.0.0.1:57604\n- sec-fetch-dest:style\n- sec-fetch-mode:no-cors\n- sec-fetch-site:same-origin\n### Response Headers\n- access-control-allow-origin:http://127.0.0.1:57604\n- cache-control:no-store\n- connection:keep-alive\n- content-length:415\n- content-type:text/css\n- date:Sun, 20 Dec 2026 05:17:26 GMT\n- keep-alive:timeout=5\n### Response Body\nbody{font:17px system-ui;background:#eff5f5;color:#172c40;margin:0}\nmain{max-width:38rem;margin:10vh auto;padding:2.5rem;border-radius:1rem;background:white}\nform{display:flex;flex-wrap:wrap;gap:.75rem}\ninput,button{font:inherit;padding:.6rem;border:1px solid #52757b;border-radius:.35rem}\nbutton{background:#09645a;color:white}\nlabel{align-self:center}\n:focus-visible{outline:3px solid #085f53;outline-offset:3px}\n",
+    "timing": "Script ran on page and returned:\n```json\n{\"lcpMs\":180,\"inpMs\":null,\"waterfall\":[{\"path\":\"/style.css\",\"startMs\":16.5,\"durationMs\":11.600000001490116,\"transferBytes\":715,\"encodedBodyBytes\":415},{\"path\":\"/app.js\",\"startMs\":16.900000005960464,\"durationMs\":13.099999994039536,\"transferBytes\":514,\"encodedBodyBytes\":214},{\"path\":\"/favicon.ico\",\"startMs\":53.30000000447035,\"durationMs\":2.600000001490116,\"transferBytes\":300,\"encodedBodyBytes\":0}]}\n```"
+  },
+  "agent": {
+    "trace": [
+      {
+        "step": 1,
+        "calls": [
+          "inspectSource"
+        ],
+        "outputs": [
+          "inspectSource"
+        ]
+      },
+      {
+        "step": 2,
+        "calls": [
+          "proposePatch"
+        ],
+        "outputs": [
+          "proposePatch"
+        ]
+      },
+      {
+        "step": 3,
+        "calls": [],
+        "outputs": []
+      }
+    ],
+    "proposals": [
+      {
+        "id": "572d862f-a094-48ad-af31-c9c1b147338c",
+        "path": "index.html",
+        "diff": "Index: index.html\n===================================================================\n--- index.html\tbefore\n+++ index.html\tproposed\n@@ -4,9 +4,9 @@\n <link rel=\"stylesheet\" href=\"/style.css\">\n <main>\n   <h1>Campus Study Desk</h1>\n   <p>QA fixture. Enter a study topic to prepare your session.</p>\n-  <form><input id=\"topic\" name=\"topic\" type=\"text\"><button type=\"submit\">Save topic</button></form>\n+  <form><label for=\"topic\">Study topic</label><input id=\"topic\" name=\"topic\" type=\"text\"><button type=\"submit\">Save topic</button></form>\n   <p id=\"status\" role=\"status\"></p>\n </main>\n <script src=\"/app.js\"></script>\n </html>\n"
+      }
+    ],
+    "stopReason": "stop"
+  },
+  "bridge": {
+    "transport": "loopback Streamable HTTP",
+    "declarations": [
+      "list_workspace",
+      "read_workspace_file",
+      "inspect_component"
+    ],
+    "liveModelCalled": false
+  },
+  "decision": "approved",
+  "verification": {
+    "id": "572d862f-a094-48ad-af31-c9c1b147338c",
+    "matchesApprovedText": true,
+    "accessibility": "### Page\n- Page URL: http://127.0.0.1:57604/\n- Page Title: Campus Study Desk — QA fixture\n### Snapshot r4\n```yaml\n- main [ref=f1e2]:\n  - heading \"Campus Study Desk\" [level=1] [ref=f1e3]\n  - paragraph [ref=f1e4]: QA fixture. Enter a study topic to prepare your session.\n  - generic [ref=f1e5]:\n    - generic [ref=f1e6]: Study topic\n    - textbox \"Study topic\" [ref=f1e7]\n    - button \"Save topic\" [ref=f1e8]\n  - status\n```",
+    "accessibleNameObserved": true
+  }
+}

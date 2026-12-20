@@ -1,0 +1,7 @@
+body{font:17px system-ui;background:#eff5f5;color:#172c40;margin:0}
+main{max-width:38rem;margin:10vh auto;padding:2.5rem;border-radius:1rem;background:white}
+form{display:flex;flex-wrap:wrap;gap:.75rem}
+input,button{font:inherit;padding:.6rem;border:1px solid #52757b;border-radius:.35rem}
+button{background:#09645a;color:white}
+label{align-self:center}
+:focus-visible{outline:3px solid #085f53;outline-offset:3px}
