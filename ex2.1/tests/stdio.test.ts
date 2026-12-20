@@ -1,5 +1,7 @@
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { inspectOutput, listOutput, readOutput, toolErrorOutput } from '../src/tools/schemas.js'
 import { createFixture } from './fixture.js'
@@ -67,4 +69,12 @@ it('rejects invalid input schema without closing the process', async () => {
   })]))
   const valid = await client.callTool({ name: 'list_workspace', arguments: {} })
   expect(listOutput.parse(valid.structuredContent).path).toBe('.')
+})
+
+it('bounds the entire serialized tool result after JSON escaping', async () => {
+  await writeFile(join(files.root, 'escaping.txt'), '\\'.repeat(64 * 1024))
+  const result = await client.callTool({ name: 'read_workspace_file', arguments: { path: 'escaping.txt' } })
+  expect(result.isError).toBe(true)
+  expect(toolErrorOutput.parse(result.structuredContent).error.code).toBe('OUTPUT_TOO_LARGE')
+  expect(Buffer.byteLength(JSON.stringify(result))).toBeLessThan(1024)
 })

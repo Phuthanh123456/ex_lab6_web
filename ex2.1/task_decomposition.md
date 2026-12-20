@@ -15,3 +15,19 @@
 | MCP-A02 | Hoàn thành | 17/17 test filesystem đạt, gồm junction Windows, hard link, path traversal, absolute path, sensitive file, file lớn và binary. |
 | MCP-A03 | Hoàn thành | 5/5 test stdio đạt, gồm discovery, schema output, static JSX/TSX, lỗi có cấu trúc và invalid schema không đóng server. |
 | MCP-A04 | Hoàn thành | Typecheck, lint và build đạt, audit báo 0, README có giới hạn vận hành, Mermaid và JSON smoke test. |
+
+## Prompt B
+
+| ID | Nhiệm vụ | Tệp | Phụ thuộc | Tiêu chí nghiệm thu | Kiểm chứng |
+| --- | --- | --- | --- | --- | --- |
+| MCP-B01 | Stdio và chọn transport | `src/index.ts`, `src/transports/stdio.ts`, `package.json` | MCP-A01–A03 | CLI giữ default stdio, stdout chỉ có JSON-RPC và debug chuyển stderr | Chuỗi frame raw bằng tiến trình Node |
+| MCP-B02 | Streamable HTTP | `src/transports/http.ts`, `src/transports/httpPolicy.ts`, `tests/http.test.ts` | MCP-A03 | Adapter xác minh, bind loopback, Origin/Host được kiểm tra, cleanup listener | MCP SDK Client và HTTP 403 thực tế |
+| MCP-B03 | Workspace và output | `src/security/`, `src/tools/results.ts`, `tests/` | MCP-A02 | Chặn sensitive aliases và giới hạn JSON, không lộ đường dẫn tuyệt đối | Fixture symlink/junction và gọi tool output lớn |
+| MCP-B04 | Demo và bàn giao | `scripts/`, `README.md`, `docs/`, `task_decomposition.md` | MCP-B01–B03 | Script API thật, evidence, kiến trúc và commit atomic | Chạy verification, quality gates và staging |
+
+| ID | Trạng thái | Bằng chứng |
+| --- | --- | --- |
+| MCP-B01 | Hoàn thành | Kiểm thử tiến trình raw xác nhận initialize và tools/list đều là frame JSON-RPC, debug chỉ ở stderr và EOF đóng tiến trình. |
+| MCP-B02 | Hoàn thành | Adapter Node 2.1.3. SDK client ghim 2026-07-28 khám phá và gọi tool qua HTTP. Origin khác cổng, sai hoặc opaque trả 403. Listener đóng sau cleanup. |
+| MCP-B03 | Hoàn thành | Fixture junction trỏ vào thư mục nhạy cảm bị từ chối, kiểm tra path canonical và giới hạn serialized output 256 KiB. |
+| MCP-B04 | Hoàn thành | 27/27 kiểm thử đạt, typecheck, lint, build và script chạy thật trên bản build. README, Mermaid và JSON kết quả đã cập nhật. |

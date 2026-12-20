@@ -1,4 +1,4 @@
-import { link, symlink } from 'node:fs/promises'
+import { link, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { createWorkspace, maxFileBytes } from '../src/security/workspace.js'
@@ -52,4 +52,12 @@ it('blocks a directory link or Windows junction leading outside the workspace', 
 it('blocks a hard link to a file outside the workspace', async () => {
   await link(join(files.outside, 'neighbour.ts'), join(files.root, 'linked.ts'))
   await expect(workspace.read('linked.ts')).rejects.toMatchObject({ code: 'PATH_DENIED' })
+})
+
+it('denies a harmless-looking alias to a sensitive directory inside the root', async () => {
+  const sensitive = join(files.root, '.git')
+  await writeFile(join(sensitive, 'fixture.ts'), 'export const fixture = true')
+  await symlink(sensitive, join(files.root, 'notes'), process.platform === 'win32' ? 'junction' : 'dir')
+  await expect(workspace.read('notes/fixture.ts')).rejects.toMatchObject({ code: 'PATH_DENIED' })
+  await expect(workspace.list('notes', 10)).rejects.toMatchObject({ code: 'PATH_DENIED' })
 })

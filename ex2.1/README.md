@@ -1,8 +1,8 @@
 # Developer MCP Workspace Server
 
-Exercise 2.1, Prompt A · Lab 6 Web Application Development · UIT. Sinh viên Thái Nguyễn Thanh Phú, MSSV 24521364.
+Exercise 2.1 · Lab 6 Web Application Development · UIT. Sinh viên Thái Nguyễn Thanh Phú, MSSV 24521364.
 
-MCP server local cung cấp ba tool chỉ đọc qua stdio. Server dùng `@modelcontextprotocol/server@2.6.0` và `zod@4.6.7` qua import `zod/v4`. Package client `@modelcontextprotocol/client@2.6.0` dùng cho kiểm thử. Registry xác nhận cả hai package có export `./stdio`. Server dùng `serveStdio` và `McpServer.registerTool`, client dùng `StdioClientTransport`. Kiểm thử ghim protocol revision `2026-07-28`. [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28) · [SDK v2 package exports](https://ts.sdk.modelcontextprotocol.io/v2/get-started/packages) · [SDK stdio](https://ts.sdk.modelcontextprotocol.io/v2/serving/stdio).
+MCP server local cung cấp ba tool chỉ đọc qua stdio và Streamable HTTP. Server dùng `@modelcontextprotocol/server@2.6.0` và `zod@4.6.7` qua import `zod/v4`. Client kiểm thử dùng `@modelcontextprotocol/client@2.6.0` và ghim revision `2026-07-28`. HTTP dùng `createMcpHandler` và `toNodeHandler` của adapter `@modelcontextprotocol/node@2.1.3`. [MCP transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports) · [SDK v2 package exports](https://ts.sdk.modelcontextprotocol.io/v2/get-started/packages) · [SDK stdio](https://ts.sdk.modelcontextprotocol.io/v2/serving/stdio).
 
 ## Chạy server
 
@@ -22,7 +22,11 @@ Dùng Node.js 24. Từ `ex2.1`, chạy `npm ci` rồi `npm run build`. Truyền 
 }
 ```
 
-Mở rộng root bằng cách đổi cấu hình host khi khởi động lại. Lỗi khởi động và chẩn đoán của transport đi qua stderr. Prompt A phục vụ stdio. [Sơ đồ Mermaid](docs/architecture.mmd).
+Chọn root bằng cấu hình host khi khởi động. Nếu chạy từ terminal, dùng `npm --silent run start:stdio` để tránh banner npm trên stdout. Đặt `MCP_DEBUG=1` để xem dòng khởi động stdio trên stderr.
+
+Với Streamable HTTP, đặt `MCP_WORKSPACE_ROOT` trong môi trường và chạy `npm run start:http`. Cấu hình MCP client ở chế độ Streamable HTTP với URL `http://127.0.0.1:4331/mcp`. Dùng `MCP_HTTP_PORT` để đổi cổng. Listener luôn chỉ bind `127.0.0.1`, với Host giới hạn ở loopback. Client native có thể bỏ Origin. Khi Origin có mặt, server kiểm tra chính xác scheme, host và port. Mặc định nhận origin của chính server qua `127.0.0.1` hoặc `localhost`. Có thể thêm origin cụ thể, ngăn cách bằng dấu phẩy trong `MCP_HTTP_ALLOWED_ORIGINS`. Origin sai, rỗng hay opaque trả 403.
+
+HTTP dùng chế độ stateless của SDK. Origin guard không cấp CORS hoặc xác thực cho tiến trình local. Dùng MCP client native hoặc proxy local của host. [Sơ đồ Mermaid](docs/architecture.mmd).
 
 ## Tools
 
@@ -36,7 +40,7 @@ Lỗi khi xử lý tool trả `isError: true` cùng `structuredContent.error` c�
 
 ## Phạm vi đọc
 
-Server từ chối đường dẫn tuyệt đối, traversal, ổ đĩa/alternate data stream Windows, tên thiết bị, mục ẩn như `.git` và `.env`, tên liên quan khóa riêng/credential và symbolic link hoặc junction. Nó kiểm tra đường dẫn canonical trong root, đối chiếu định danh tệp với handle đã mở, chặn hard link và chỉ đọc tối đa 64 KiB. Danh sách chỉ hiển thị file có phần mở rộng được phép. Bước đọc kiểm tra thêm UTF-8, dấu hiệu dữ liệu nhị phân và một số mẫu credential phổ biến.
+Server từ chối đường dẫn tuyệt đối, traversal, ổ đĩa/alternate data stream Windows, tên thiết bị, mục ẩn như `.git` và `.env`, tên liên quan khóa riêng/credential và symbolic link hoặc junction. Nó kiểm tra cả đường dẫn yêu cầu và đường dẫn canonical, đối chiếu định danh tệp với handle đã mở, chặn hard link và chỉ đọc tối đa 64 KiB. Kết quả tool sau JSON serialization có giới hạn 256 KiB. Danh sách chỉ hiển thị file có phần mở rộng được phép. Bước đọc kiểm tra thêm UTF-8, dấu hiệu dữ liệu nhị phân và một số mẫu credential phổ biến.
 
 Các kiểm tra này dành cho workspace local do người vận hành quản lý. Nội dung được trả về dưới dạng dữ liệu không tin cậy. Cơ chế dò mẫu không nhận diện được mọi bí mật và không thay thế quyền truy cập của hệ điều hành khi tiến trình khác có thể đồng thời thay đổi cây thư mục.
 
@@ -54,6 +58,8 @@ Suite stdio khởi động server thật bằng client SDK, gọi `tools/list` v
 | Kiểm tra | Kết quả thực tế |
 | --- | --- |
 | Typecheck, lint và build | Cả ba lệnh thoát với mã 0. |
-| Vitest trên Windows/Node 24 | 22/22 đạt, gồm 17 test filesystem và 5 test stdio. |
+| Vitest trên Windows/Node 24 | 27/27 đạt. Bao gồm raw stdio stdout/stderr, HTTP Origin 403, cleanup, sensitive junction alias và giới hạn output. |
 | Smoke test trên `dist/index.js` | Client ghim `2026-07-28`, discover đủ ba tool có input/output schema, đọc được source, nhận `PATH_DENIED` cho `.env` và `NOT_FOUND` cho tệp thiếu. Không ghi nhận lỗi giao thức. |
 | npm audit | Không phát hiện lỗ hổng tại thời điểm chạy. |
+
+Sau khi build, chạy `npm run verify:protocol` để client SDK gọi cả hai transport, kiểm tra schema, lỗi và việc listener đóng. Kết quả được lưu tại [transport-verification.json](docs/transport-verification.json).

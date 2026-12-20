@@ -1,0 +1,27 @@
+{
+  "revision": "2026-07-28",
+  "stdio": {
+    "tools": [
+      "list_workspace",
+      "read_workspace_file",
+      "inspect_component"
+    ],
+    "validRead": 1390,
+    "denied": "PATH_DENIED",
+    "invalidInputRejected": true,
+    "transportErrors": 0
+  },
+  "streamableHttp": {
+    "tools": [
+      "list_workspace",
+      "read_workspace_file",
+      "inspect_component"
+    ],
+    "validRead": 1390,
+    "denied": "PATH_DENIED",
+    "invalidInputRejected": true,
+    "transportErrors": 0
+  },
+  "originRejectionStatus": 403,
+  "listenerClosed": true
+}

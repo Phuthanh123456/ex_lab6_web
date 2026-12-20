@@ -1,6 +1,6 @@
 export const workspaceErrorCodes = [
   'PATH_DENIED', 'NOT_FOUND', 'NOT_A_DIRECTORY', 'NOT_A_FILE',
-  'FILE_TOO_LARGE', 'UNSUPPORTED_FILE', 'SENSITIVE_CONTENT', 'WORKSPACE_UNAVAILABLE',
+  'FILE_TOO_LARGE', 'UNSUPPORTED_FILE', 'SENSITIVE_CONTENT', 'WORKSPACE_UNAVAILABLE', 'OUTPUT_TOO_LARGE',
 ] as const
 
 type WorkspaceErrorCode = typeof workspaceErrorCodes[number]

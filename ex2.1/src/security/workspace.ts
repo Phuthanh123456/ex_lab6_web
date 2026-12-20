@@ -53,7 +53,11 @@ export async function createWorkspace(rootArgument: string) {
     }
     const canonical = await realpath(path)
     assertInside(root, canonical)
-    return { path: canonical, stat }
+    const resolvedStat = await lstat(canonical, { bigint: true })
+    if (resolvedStat.isSymbolicLink() || !sameFile(stat, resolvedStat)) {
+      throw new WorkspaceError('PATH_DENIED', 'The workspace entry changed while resolving its path.')
+    }
+    return { path: canonical, stat: resolvedStat }
   }
 
   async function list(input: string, limit: number) {
