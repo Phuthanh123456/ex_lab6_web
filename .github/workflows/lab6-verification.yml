@@ -1,0 +1,56 @@
+name: Lab 6 Verification
+
+on:
+  push:
+    paths:
+      - 'ex3.1/**'
+      - 'AGENTS.md'
+      - '.github/workflows/lab6-verification.yml'
+  pull_request:
+    paths:
+      - 'ex3.1/**'
+      - 'AGENTS.md'
+      - '.github/workflows/lab6-verification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-ex3-1:
+    name: Exercise 3.1 quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ex3.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ex3.1/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Vitest
+        run: npm test
+
+      - name: Playwright E2E
+        run: npm run test:e2e

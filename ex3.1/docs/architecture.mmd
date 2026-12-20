@@ -1,7 +1,14 @@
-flowchart LR
-    User -->|Add, toggle, remove or filter| UI["React task board and native controls"]
-    UI -->|Validate or update| Domain["Pure task domain"]
-    Domain -->|Accepted mutation| State["React task collection"]
-    State -->|Render| Derived["Filter and calculate totals and completion"]
-    Derived --> UI
-    Domain --> Tests["Vitest domain tests"]
+flowchart TD
+    Actor["Developer or AI agent"] --> Rules["Root and scoped AGENTS.md"]
+    Rules --> Code["Exercise 3.1 code changes"]
+    Code --> Install["CI checkout, Node.js 24, npm ci and Chromium"]
+    Install --> TS["TypeScript · tsc --noEmit"]
+    TS --> Lint["ESLint"]
+    Lint --> Unit["Vitest · task domain"]
+    Unit --> E2E["Playwright · Chromium desktop and mobile"]
+    E2E --> Success["CI result · success"]
+    Install -->|Failure| Failure["CI result · failure"]
+    TS -->|Failure| Failure
+    Lint -->|Failure| Failure
+    Unit -->|Failure| Failure
+    E2E -->|Failure| Failure
