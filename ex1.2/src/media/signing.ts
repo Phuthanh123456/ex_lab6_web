@@ -1,14 +1,12 @@
-import { randomUUID } from 'node:crypto'
 import { PutObjectCommand } from '@aws-sdk/client-s3'
 import type { S3Client } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { z } from 'zod'
+import { imageKey, imageTypes, maxImageBytes } from './images.js'
 
-const extensions = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' } as const
-const contentType = z.enum(['image/png', 'image/jpeg', 'image/webp'])
 export const uploadMetadata = z.strictObject({
-  contentType,
-  size: z.number().int().min(1).max(5 * 1024 * 1024),
+  contentType: z.enum(imageTypes),
+  size: z.number().int().min(1).max(maxImageBytes),
 })
 
 export type UploadMetadata = z.infer<typeof uploadMetadata>
@@ -24,8 +22,7 @@ export function createSigner(storage: S3Client, bucket: string, expiresIn: numbe
     throw new Error('Presign lifetime must be between 1 and 300 seconds.')
   }
   return async (uid, { contentType, size }) => {
-    const authorPath = Buffer.from(uid, 'utf8').toString('base64url')
-    const objectKey = `posts/${authorPath}/${randomUUID()}.${extensions[contentType]}`
+    const objectKey = imageKey('posts', uid, contentType)
     const uploadUrl = await getSignedUrl(storage, new PutObjectCommand({
       Bucket: bucket,
       Key: objectKey,

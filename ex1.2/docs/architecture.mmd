@@ -1,9 +1,18 @@
 flowchart LR
-    Client["Authenticated caller"] -->|"POST /api/uploads/presign<br/>Bearer + JSON media metadata"| Auth["Express 5 + Firebase Admin verifier"]
-    Auth -->|"Verified Firebase UID"| Sign["Zod validation + AWS SDK presigner"]
-    Sign -->|"201: signed PUT URL and required headers"| Client
-    Client -->|"PUT binary directly"| Storage["S3-compatible storage"]
-    Auth -->|"POST /api/uploads/avatar"| Avatar["Authenticated 501 in Prompt A"]
-    Auth -->|"Auth / input / async errors"| Errors["Central error middleware"]
-    Sign -->|"Signing failure"| Errors
+    Client["Caller"] -->|"Bearer + JSON or multipart"| Auth["Express auth guard / Firebase Admin"]
+    Auth -->|"POST /api/uploads/presign"| Sign["Signing controller"]
+    Sign --> Metadata["Zod MIME and size validation"]
+    Metadata --> SDK["AWS SDK presigns PUT headers"]
+    SDK -->|"201: signed URL and required headers"| Client
+    Client -->|"Presigned PUT: media bytes"| Storage["S3-compatible storage"]
+    Auth -->|"POST /api/avatar"| Avatar["Avatar endpoint"]
+    Avatar --> Limits["Multer memoryStorage / field and size limits"]
+    Limits --> Verify["Declared MIME + binary signature + Sharp decode"]
+    Verify -->|"Normalized avatar bytes"| Storage
+    Auth -->|"401"| Errors["Central error handling"]
+    Metadata -->|"Validation errors"| Errors
+    SDK -->|"Signing errors"| Errors
+    Limits -->|"Multipart errors"| Errors
+    Verify -->|"Image errors"| Errors
+    Storage -->|"Storage failure"| Errors
     Runtime["API startup"] -->|"Initialize Post model and indexes"| DB["MongoDB metadata"]

@@ -19,7 +19,7 @@ const verify = vi.fn(async (token: string) => {
 })
 const sign = vi.fn(createSigner(storage, 'test-signed-uploads', 300))
 const reportFailure = vi.fn()
-const api = createApp({ verify, sign, reportFailure })
+const api = createApp({ verify, sign, storeAvatar: vi.fn(), reportFailure })
 const route = '/api/uploads/presign'
 const authHeader = 'Bearer local-test-token'
 const valid = { contentType: 'image/png', size: 68 }
@@ -27,13 +27,12 @@ const valid = { contentType: 'image/png', size: 68 }
 beforeEach(() => vi.clearAllMocks())
 afterAll(() => storage.destroy())
 
-it('guards signing and the reserved avatar endpoint', async () => {
+it('guards signing and avatar endpoints', async () => {
   await request(api).post(route).send(valid).expect(401).expect('WWW-Authenticate', 'Bearer')
-  await request(api).post('/api/uploads/avatar').expect(401)
+  await request(api).post('/api/avatar').expect(401)
   expect(verify).not.toHaveBeenCalled()
   await request(api).post(route).set('Authorization', 'Bearer bad-token').send(valid).expect(401)
-  await request(api).post('/api/uploads/avatar').set('Authorization', 'Bearer bad-token').expect(401)
-  await request(api).post('/api/uploads/avatar').set('Authorization', authHeader).expect(501)
+  await request(api).post('/api/avatar').set('Authorization', 'Bearer bad-token').expect(401)
   expect(sign).not.toHaveBeenCalled()
 })
 

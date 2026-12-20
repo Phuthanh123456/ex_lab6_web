@@ -1,0 +1,18 @@
+[
+    {
+        "suite":  "Unit and HTTP",
+        "success":  true,
+        "total":  28,
+        "passed":  28,
+        "failed":  0,
+        "skipped":  0
+    },
+    {
+        "suite":  "Local integration",
+        "success":  true,
+        "total":  1,
+        "passed":  1,
+        "failed":  0,
+        "skipped":  0
+    }
+]

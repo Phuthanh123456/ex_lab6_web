@@ -1,0 +1,43 @@
+{
+  "runtime": "Firebase Auth Emulator, MongoDB 8.0.17 and loopback S3-compatible storage",
+  "endpoint": "POST /api/avatar",
+  "unauthenticated": {
+    "status": 401,
+    "body": {
+      "code": "TOKEN_REQUIRED",
+      "message": "A Firebase Bearer token is required."
+    }
+  },
+  "validAvatar": {
+    "status": 201,
+    "body": {
+      "objectKey": "avatars/<redacted-uid>/<redacted-object>.png",
+      "contentType": "image/png",
+      "size": 143
+    },
+    "storage": {
+      "contentType": "image/png",
+      "bytes": 143
+    }
+  },
+  "invalidImage": {
+    "status": 415,
+    "body": {
+      "code": "INVALID_MAGIC_BYTES",
+      "message": "The file signature does not match the declared avatar MIME."
+    }
+  },
+  "oversized": {
+    "status": 413,
+    "body": {
+      "code": "FILE_TOO_LARGE",
+      "message": "Avatar files must be under the 5 MiB parser limit."
+    }
+  },
+  "signing": {
+    "status": 201,
+    "storagePutStatus": 200,
+    "expiresIn": 120,
+    "signedHeaders": "content-length;content-type;host"
+  }
+}

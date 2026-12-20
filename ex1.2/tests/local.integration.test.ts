@@ -1,17 +1,16 @@
 import { randomUUID } from 'node:crypto'
-import { CreateBucketCommand, DeleteBucketCommand, DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3'
+import { readFile, writeFile } from 'node:fs/promises'
+import { CreateBucketCommand, DeleteBucketCommand, DeleteObjectCommand, HeadObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import request from 'supertest'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { connectStorage } from '../src/config/providers.js'
 import { readSettings } from '../src/config/settings.js'
+import { maxImageBytes } from '../src/media/images.js'
 import { launch } from '../src/runtime.js'
 
-const fixture = Uint8Array.from(Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO5+jv0AAAAASUVORK5CYII=',
-  'base64',
-))
+const fixture = Uint8Array.from(await readFile(new URL('./fixtures/avatar.png', import.meta.url)))
 
 async function mintLocalToken(host: string) {
   const response = await fetch(
@@ -30,7 +29,7 @@ async function mintLocalToken(host: string) {
   return z.object({ idToken: z.string(), localId: z.string() }).parse(await response.json())
 }
 
-it('verifies local Firebase tokens, accepts the signed PUT, and uses the author index on MongoDB', async () => {
+it('runs authenticated avatar ingestion, signed PUT and the author index on local services', async () => {
   const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? ''
   const endpoint = process.env.S3_ENDPOINT
   if (!/^(localhost|127\.0\.0\.1):\d+$/.test(authHost)
@@ -45,7 +44,7 @@ it('verifies local Firebase tokens, accepts the signed PUT, and uses the author 
   let storage: ReturnType<typeof connectStorage> | undefined
   let runtime: Awaited<ReturnType<typeof launch>> | undefined
   let createdBucket = false
-  let objectKey: string | undefined
+  const objects = new Set<string>()
 
   try {
     const settings = readSettings({
@@ -72,7 +71,32 @@ it('verifies local Firebase tokens, accepts the signed PUT, and uses the author 
     await api.post(route).send(meta).expect(401)
     await api.post(route).set('Authorization', 'Bearer invalid').send(meta).expect(401)
     const auth = `Bearer ${account.idToken}`
-    await api.post('/api/uploads/avatar').set('Authorization', auth).expect(501)
+    const avatarRoute = '/api/avatar'
+    const file = Buffer.from(fixture)
+    const avatarAuth = await api.post(avatarRoute)
+      .attach('avatar', file, { filename: 'avatar.png', contentType: 'image/png' }).expect(401)
+    const avatar = await api.post(avatarRoute).set('Authorization', auth)
+      .attach('avatar', file, { filename: 'avatar.png', contentType: 'image/png' }).expect(201)
+    const uploaded = z.object({
+      objectKey: z.string().startsWith('avatars/'),
+      contentType: z.literal('image/png'),
+      size: z.number().int().positive(),
+    }).parse(avatar.body)
+    objects.add(uploaded.objectKey)
+    expect(uploaded.objectKey).toContain(`avatars/${Buffer.from(account.localId).toString('base64url')}/`)
+    const avatarHead = await storage.send(new HeadObjectCommand({ Bucket: bucket, Key: uploaded.objectKey }))
+    expect(avatarHead).toMatchObject({ ContentType: uploaded.contentType, ContentLength: uploaded.size })
+    const invalidAvatar = await api.post(avatarRoute).set('Authorization', auth)
+      .attach('avatar', Buffer.from('Harmless text fixture'), { filename: 'avatar.png', contentType: 'image/png' })
+      .expect(415)
+    expect(invalidAvatar.body.code).toBe('INVALID_MAGIC_BYTES')
+    const large = Buffer.alloc(maxImageBytes + 1)
+    file.copy(large)
+    const oversized = await api.post(avatarRoute).set('Authorization', auth)
+      .attach('avatar', large, { filename: 'large.png', contentType: 'image/png' }).expect(413)
+    expect(oversized.body.code).toBe('FILE_TOO_LARGE')
+    expect((await storage.send(new ListObjectsV2Command({ Bucket: bucket }))).KeyCount).toBe(1)
+
     const result = await api.post(route).set('Authorization', auth).send(meta).expect(201)
     const signed = z.object({
       uploadUrl: z.url(),
@@ -80,7 +104,8 @@ it('verifies local Firebase tokens, accepts the signed PUT, and uses the author 
       expiresIn: z.literal(120),
       headers: z.object({ 'Content-Type': z.literal('image/png') }),
     }).parse(result.body)
-    objectKey = signed.objectKey
+    const objectKey = signed.objectKey
+    objects.add(objectKey)
     expect(objectKey).toContain(`posts/${Buffer.from(account.localId).toString('base64url')}/`)
     const url = new URL(signed.uploadUrl)
     expect(url.searchParams.get('X-Amz-SignedHeaders')?.split(';')).toContain('content-type')
@@ -110,11 +135,32 @@ it('verifies local Firebase tokens, accepts the signed PUT, and uses the author 
     const plan = JSON.stringify(await timeline().explain('queryPlanner'))
     expect(plan).toContain('"indexName":"posts_by_author_recent"')
     expect(plan).not.toContain('"stage":"SORT"')
-    console.info('Local evidence: Auth Emulator 401/501/201, RustFS PUT 200 with matching HEAD, MongoDB author index scan.')
+    const evidencePath = process.env.AVATAR_EVIDENCE_PATH
+    if (evidencePath) {
+      const evidence = {
+        runtime: 'Firebase Auth Emulator, MongoDB 8.0.17 and loopback S3-compatible storage',
+        endpoint: 'POST /api/avatar',
+        unauthenticated: { status: avatarAuth.status, body: avatarAuth.body },
+        validAvatar: {
+          status: avatar.status,
+          body: { ...uploaded, objectKey: 'avatars/<redacted-uid>/<redacted-object>.png' },
+          storage: { contentType: avatarHead.ContentType, bytes: avatarHead.ContentLength },
+        },
+        invalidImage: { status: invalidAvatar.status, body: invalidAvatar.body },
+        oversized: { status: oversized.status, body: oversized.body },
+        signing: {
+          status: result.status,
+          storagePutStatus: upload.status,
+          expiresIn: signed.expiresIn,
+          signedHeaders: url.searchParams.get('X-Amz-SignedHeaders'),
+        },
+      }
+      await writeFile(evidencePath, JSON.stringify(evidence, null, 2) + '\n')
+    }
   } finally {
     try {
       if (storage && createdBucket) {
-        if (objectKey) await storage.send(new DeleteObjectCommand({ Bucket: bucket, Key: objectKey }))
+        for (const key of objects) await storage.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
         await storage.send(new DeleteBucketCommand({ Bucket: bucket }))
       }
     } finally {

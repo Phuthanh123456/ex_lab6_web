@@ -4,6 +4,7 @@ import { createApp } from './app.js'
 import { connectFirebase, connectStorage } from './config/providers.js'
 import type { Settings } from './config/settings.js'
 import { createSigner } from './media/signing.js'
+import { createAvatarStorage } from './media/avatar.js'
 import { postModel } from './models/post.js'
 
 export async function launch(settings: Settings) {
@@ -22,7 +23,11 @@ export async function launch(settings: Settings) {
     await posts.init()
     firebase = connectFirebase(settings.auth)
     const { bucket, ttlSeconds } = settings.storage
-    const app = createApp({ verify: firebase.verify, sign: createSigner(storage, bucket, ttlSeconds) })
+    const app = createApp({
+      verify: firebase.verify,
+      sign: createSigner(storage, bucket, ttlSeconds),
+      storeAvatar: createAvatarStorage(storage, bucket),
+    })
     const server = app.listen(settings.port, settings.host)
     await once(server, 'listening')
     return {
