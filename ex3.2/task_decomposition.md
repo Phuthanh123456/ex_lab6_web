@@ -1,4 +1,6 @@
-# WBS — Exercise 3.2 Prompt A
+# WBS — Exercise 3.2
+
+## Prompt A
 
 | ID | Nhiệm vụ | Tệp | Phụ thuộc | Tiêu chí nghiệm thu | Kiểm chứng |
 | --- | --- | --- | --- | --- | --- |
@@ -16,3 +18,17 @@
 - **CR05 đạt.** Kiểm 64 liên kết nội bộ trong sáu tệp Markdown. Đã mở tài liệu chính thức của TypeScript, React, OpenTelemetry và W3C. Phần nghề nghiệp không lấy số liệu tuyển dụng từ slide. Kiểm `git diff --cached --check` và danh sách tệp stage.
 
 Các suite của Exercise trước được đối chiếu qua bản ghi, không chạy lại trong Prompt A.
+
+## Prompt B
+
+| ID | Nhiệm vụ | Tệp | Phụ thuộc | Tiêu chí nghiệm thu | Kiểm chứng |
+| --- | --- | --- | --- | --- | --- |
+| CR06 | Nền tảng portfolio | `package*.json`, `index.html`, `tsconfig.json`, `*.config.*`, `src/main.tsx` | CR05 | React 19, Vite, TypeScript strict và ESLint | Install, typecheck, lint, build |
+| CR07 | Dữ liệu và lọc | `src/evidence.ts`, `tests/evidence.test.ts` | CR03, CR06 | Sáu nhóm, đường dẫn có thật, bốn trạng thái và bộ lọc dẫn xuất | Unit tests và đối chiếu repository |
+| CR08 | Portfolio responsive | `src/App.tsx`, `src/styles.css`, `tests/portfolio.spec.ts` | CR07 | Có hồ sơ, thẻ, bộ lọc, tài liệu tải được và lộ trình | Chromium desktop/mobile, keyboard E2E |
+| CR09 | Bàn giao | `docs/`, `README.md`, `project_rules.md`, WBS | CR06–CR08 | Ảnh thật, Mermaid, hướng dẫn chạy lại và atomic commit | Rà ảnh, tài liệu và staged diff |
+
+- **CR06 đạt.** Typecheck, ESLint và Vite production build đều trả mã 0. Bundle xuất ba tài liệu Markdown có thể tải độc lập.
+- **CR07 đạt.** Vitest 8/8. Đã đối chiếu 18/18 đường dẫn của các mục bằng chứng với Git root và kiểm phân bố đủ bốn trạng thái.
+- **CR08 đạt.** Playwright 3/3 trên Chromium với production preview. Đã kiểm sáu nhóm, ba tệp tải được, lộ trình bốn giai đoạn, lọc kết hợp, focus khi xóa bộ lọc và mobile 390 px không tràn ngang. Bài kiểm thử toàn bộ portfolio không ghi nhận lỗi console hoặc page error.
+- **CR09 đạt.** Lưu bốn ảnh thực tế gồm desktop 1440 px, bộ lọc, mobile 390 px và lộ trình. README và Mermaid đã cập nhật. Đã kiểm tra tên tệp stage và `git diff --cached --check`.
