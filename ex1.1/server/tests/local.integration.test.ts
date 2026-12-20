@@ -1,18 +1,20 @@
 import { randomUUID } from 'node:crypto'
-import { CreateBucketCommand, DeleteBucketCommand, DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3'
+import { CreateBucketCommand, DeleteBucketCommand, DeleteObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import type { S3Client } from '@aws-sdk/client-s3'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { createConnection } from 'mongoose'
 import type { Connection } from 'mongoose'
 import request from 'supertest'
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { assertLocalStorage } from '../scripts/localStorage.js'
 import { readConfig } from '../src/config/env.js'
 import type { ServerConfig } from '../src/config/env.js'
 import { createStorageClient } from '../src/config/storage.js'
 import { createUploadGrantModel } from '../src/models/uploadGrant.js'
+import { createPostModel } from '../src/models/post.js'
 import { startServer } from '../src/startServer.js'
+import { createLocalAccount } from './localAuth.js'
 
 const executePut = process.env.LOCAL_STORAGE_PUT === 'true'
 const png = Buffer.from(
@@ -24,7 +26,7 @@ let database: Connection | undefined
 let running: Awaited<ReturnType<typeof startServer>> | undefined
 let storage: S3Client | undefined
 let createdBucket: string | undefined
-let createdKey: string | undefined
+const createdKeys = new Set<string>()
 let config: ServerConfig
 
 beforeAll(async () => {
@@ -60,7 +62,7 @@ beforeAll(async () => {
 afterAll(async () => {
   try {
     if (storage && createdBucket) {
-      if (createdKey) await storage.send(new DeleteObjectCommand({ Bucket: createdBucket, Key: createdKey }))
+      for (const key of createdKeys) await storage.send(new DeleteObjectCommand({ Bucket: createdBucket, Key: key }))
       await storage.send(new DeleteBucketCommand({ Bucket: createdBucket }))
     }
   } finally {
@@ -75,18 +77,9 @@ afterAll(async () => {
 
 it('verifies an Auth Emulator token through the server bootstrap and persists its MongoDB grant', async () => {
   if (!running || !database) throw new Error('Integration server was not started.')
-  const authUrl = `http://${config.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=emulator-fixture`
-  const signUp = await fetch(authUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email: `media-${randomUUID()}@example.test`,
-      password: randomUUID(),
-      returnSecureToken: true,
-    }),
-  })
-  expect(signUp.status).toBe(200)
-  const account = z.object({ idToken: z.string(), localId: z.string() }).parse(await signUp.json())
+  const emulator = config.FIREBASE_AUTH_EMULATOR_HOST ?? ''
+  const account = await createLocalAccount(emulator)
+  const stranger = await createLocalAccount(emulator)
 
   await request(running.server).get('/api/health').expect(200)
   const route = '/api/uploads/presign'
@@ -112,9 +105,38 @@ it('verifies an Auth Emulator token through the server bootstrap and persists it
   await expect(grants.collection.indexes()).resolves.toContainEqual(
     expect.objectContaining({ key: { expiresAt: 1 }, expireAfterSeconds: 0 }),
   )
+  const posts = createPostModel(database)
+  const server = running.server
+  const completion = { uploadId: issued.uploadId, caption: '  A campus photo.  ' }
+  const submit = (token: string, body: object = completion) => request(server).post('/api/posts')
+    .set('Authorization', `Bearer ${token}`).send(body)
+  await request(server).post('/api/posts').send(completion).expect(401)
+  await submit(stranger.idToken).expect(403)
+  await submit(account.idToken, { ...completion, cdnUrl: 'https://example.test/other-image' })
+    .expect(400)
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date(grant.expiresAt.getTime() + 1000))
+    await submit(account.idToken).expect(410)
+  } finally {
+    vi.useRealTimers()
+  }
+  if (storage) await submit(account.idToken).expect(422)
+  expect(await posts.countDocuments()).toBe(0)
 
   if (storage) {
-    createdKey = grant.objectKey
+    const incorrect = await request(server).post(route).set('Authorization', `Bearer ${account.idToken}`)
+      .send(metadata).expect(201)
+    const incorrectGrant = await grants.findById(incorrect.body.uploadId).orFail()
+    createdKeys.add(incorrectGrant.objectKey)
+    const wrongObject = { Bucket: config.S3_BUCKET, Key: incorrectGrant.objectKey }
+    await storage.send(new PutObjectCommand({ ...wrongObject, Body: png, ContentType: 'image/jpeg' }))
+    await submit(account.idToken, { uploadId: incorrect.body.uploadId, caption: '' }).expect(422)
+    await storage.send(new PutObjectCommand({ ...wrongObject, Body: png.subarray(0, 8), ContentType: 'image/png' }))
+    await submit(account.idToken, { uploadId: incorrect.body.uploadId, caption: '' }).expect(422)
+    expect(await posts.countDocuments()).toBe(0)
+
+    createdKeys.add(grant.objectKey)
     const put = () => fetch(issued.uploadUrl, {
       method: 'PUT',
       headers: issued.headers,
@@ -122,10 +144,24 @@ it('verifies an Auth Emulator token through the server bootstrap and persists it
     })
     const uploaded = await put()
     expect(uploaded.status).toBe(200)
-    await expect(storage.send(new HeadObjectCommand({ Bucket: config.S3_BUCKET, Key: createdKey })))
+    await expect(storage.send(new HeadObjectCommand({ Bucket: config.S3_BUCKET, Key: grant.objectKey })))
       .resolves.toMatchObject({ ContentLength: png.byteLength, ContentType: metadata.mimeType })
     const repeated = await put()
     expect(repeated.status).toBe(412)
     await repeated.body?.cancel()
+
+    const completions = await Promise.all([submit(account.idToken), submit(account.idToken)])
+    expect(completions.map(({ status }) => status).sort()).toEqual([201, 409])
+    const published = completions.find(({ status }) => status === 201)?.body
+    expect(published).toMatchObject({ caption: 'A campus photo.', mediaUrl: expect.any(String) })
+    const read = await fetch(published.mediaUrl)
+    expect(read.status).toBe(200)
+    expect(Buffer.from(await read.arrayBuffer())).toEqual(png)
+    const stored = await posts.findOne({ uploadId: issued.uploadId }).orFail()
+    expect(stored.authorUid).toBe(account.localId)
+    expect(stored.mediaKey).toBe(grant.objectKey)
+    expect(stored.caption).toBe('A campus photo.')
+    expect(await posts.countDocuments()).toBe(1)
+    await submit(account.idToken).expect(409)
   }
 })

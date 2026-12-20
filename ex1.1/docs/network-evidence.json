@@ -1,0 +1,26 @@
+[
+  {
+    "step": "Presign",
+    "method": "POST",
+    "target": "http://127.0.0.1:4312/api/uploads/presign",
+    "status": 201,
+    "type": "application/json",
+    "bearer": true
+  },
+  {
+    "step": "Binary upload",
+    "method": "PUT",
+    "target": "http://127.0.0.1:9200/<bucket>/uploads/<object>",
+    "status": 200,
+    "type": "image/webp",
+    "bearer": false
+  },
+  {
+    "step": "Metadata",
+    "method": "POST",
+    "target": "http://127.0.0.1:4312/api/posts",
+    "status": 201,
+    "type": "application/json",
+    "bearer": true
+  }
+]

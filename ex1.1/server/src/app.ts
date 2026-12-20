@@ -2,21 +2,30 @@ import express from 'express'
 import type { ErrorRequestHandler } from 'express'
 import type { VerifyIdToken } from './middleware/verifyFirebaseToken.js'
 import { createUploadsRouter } from './routes/uploads.js'
+import { createPostsRouter } from './routes/posts.js'
+import { PublicationError } from './services/publishPost.js'
+import type { createPublishPost } from './services/publishPost.js'
 import type { createPresignUpload } from './services/presignUpload.js'
 
 export function createApp(dependencies: {
   verifyIdToken: VerifyIdToken
   presignUpload: ReturnType<typeof createPresignUpload>
+  publishPost: ReturnType<typeof createPublishPost>
 }) {
   const app = express()
   app.disable('x-powered-by')
   app.get('/api/health', (_request, response) => { response.json({ status: 'ok' }) })
   app.use('/api/uploads', createUploadsRouter(dependencies.verifyIdToken, dependencies.presignUpload))
+  app.use('/api/posts', createPostsRouter(dependencies.verifyIdToken, dependencies.publishPost))
   app.use((_request, response) => { response.status(404).json({ message: 'Route not found.' }) })
 
   const reportError: ErrorRequestHandler = (error: unknown, _request, response, next) => {
     if (response.headersSent) {
       next(error)
+      return
+    }
+    if (error instanceof PublicationError) {
+      response.status(error.status).json({ message: error.message })
       return
     }
     if (error && typeof error === 'object' && 'type' in error) {

@@ -23,6 +23,7 @@ const saveGrant = vi.fn<(grant: UploadGrantData) => Promise<string>>().mockResol
 const app = createApp({
   verifyIdToken,
   presignUpload: createPresignUpload({ client, bucket: 'unit-bucket', ttlSeconds: 120, saveGrant }),
+  publishPost: vi.fn(),
 })
 const route = '/api/uploads/presign'
 const metadata = { mimeType: 'image/png', size: 64 }
