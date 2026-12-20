@@ -1,0 +1,10 @@
+flowchart LR
+    User["User"] --> UI["Authentication UI<br/>App + native dialog"]
+    UI -->|"form onSubmit"| Zod["Zod validation"]
+    Zod -->|"Valid credentials"| Service["Firebase Auth service<br/>Modular SDK"]
+    Zod -->|"Field errors"| UI
+    Service -->|"onAuthStateChanged"| Provider["Auth state provider<br/>Subscription + cleanup"]
+    Service -->|"Submit error"| UI
+    Provider -->|"AuthContext / useAuth"| Updated["Updated UI<br/>Session status + profile"]
+    Updated -->|"Sign out"| Service
+    User -->|"View account"| Updated

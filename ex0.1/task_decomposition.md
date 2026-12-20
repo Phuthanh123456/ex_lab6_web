@@ -1,4 +1,6 @@
-# WBS — Exercise 0.1, Prompt A
+# WBS — Exercise 0.1
+
+## Prompt A
 
 | ID | Nhiệm vụ | Tệp | Phụ thuộc | Tiêu chí nghiệm thu | Kiểm chứng |
 | --- | --- | --- | --- | --- | --- |
@@ -25,3 +27,21 @@
 | A07 | Hoàn thành | Chromium kiểm tra label, focus trường lỗi đầu tiên, mở/gửi bằng Enter, đóng bằng Escape và trả focus về nút mở. |
 | A08 | Hoàn thành | 9 test Vitest và 2 test Playwright đạt. |
 | A09 | Hoàn thành | Đã đối chiếu hướng dẫn với lệnh đã chạy. README có sơ đồ Mermaid, chế độ cấu hình và kết quả thực thi. |
+
+## Prompt B
+
+| ID | Nhiệm vụ | Tệp | Phụ thuộc | Tiêu chí nghiệm thu | Kiểm chứng |
+| --- | --- | --- | --- | --- | --- |
+| B01 | Giao diện và trạng thái | `src/App.tsx`, `src/styles.css`, `src/assets/` | A06 | Brand Campus Connect, trạng thái phiên, thông tin tài khoản và hành động trên desktop/mobile | Chromium, ảnh chụp và kiểm tra tràn ngang |
+| B02 | Dialog và submit | `src/features/auth/AuthDialog.tsx` | A05–A07, B01 | Native dialog, focus, lỗi inline, chặn request sai và submit trùng | Kiểm thử bàn phím và theo dõi request |
+| B03 | Kiểm thử xác thực | `src/features/auth/*.test.*`, `tests/auth.spec.ts`, `playwright.config.ts` | B02 | Validation, lỗi submit, phiên emulator và cleanup có kiểm thử | Vitest, Playwright và console Chromium |
+| B04 | Tài liệu và bằng chứng | `README.md`, `project_rules.md`, `docs/` | B01–B03 | Mermaid, ảnh chụp thực tế, kết quả quality gates và phạm vi live | Rà soát artefact và Git staging |
+
+### Trạng thái đã kiểm chứng
+
+| ID | Trạng thái | Bằng chứng |
+| --- | --- | --- |
+| B01 | Hoàn thành | Chromium kiểm tra chiều rộng 1440, 768 và 390 px. Ảnh trang chính và hồ sơ được chụp trên ứng dụng chạy với Auth Emulator. |
+| B02 | Hoàn thành | Playwright kiểm tra Enter, Tab, Shift+Tab, Escape, Cancel và trả focus. Email sai, mật khẩu yếu và xác nhận không khớp có mô tả liên kết với trường và không phát sinh POST đến emulator. Một thao tác gửi trùng chỉ tạo một request đăng nhập. |
+| B03 | Hoàn thành | 9/9 Vitest và 4/4 Playwright đạt. StrictMode giữ một observer qua thao tác nhập và submit sai trong UI, rồi cleanup khi unmount. Luồng emulator xác nhận đăng ký, giữ phiên qua reload, đăng xuất, lỗi sai mật khẩu và đăng nhập đúng. Bài kiểm thử bố cục và bàn phím không ghi nhận lỗi console hoặc page error. |
+| B04 | Hoàn thành | README và Mermaid độc lập, 7 ảnh Chromium, typecheck/lint/build đạt. Lighthouse 13.9.1 chấm Accessibility 100/100 trên trang chính signed out. |

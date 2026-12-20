@@ -1,6 +1,6 @@
 # Exercise 0.1 — Campus Identity Portal
 
-Áp dụng [quy tắc cấp gốc](../project_rules.md). Prompt A xây dựng nền tảng xác thực và các biểu mẫu HTML tối thiểu để kiểm chứng luồng. Hoàn thiện giao diện thuộc prompt sau.
+Áp dụng [quy tắc cấp gốc](../project_rules.md). Prompt A xây dựng nền tảng xác thực. Prompt B hoàn thiện giao diện Campus Connect và kiểm chứng bằng trình duyệt trên nền tảng đó.
 
 - Mount bằng `createRoot` và chạy trong `StrictMode`.
 - Dùng TypeScript strict, native ES modules và Firebase Modular SDK.

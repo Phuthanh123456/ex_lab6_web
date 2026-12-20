@@ -2,7 +2,7 @@
 
 Exercise 0.1, Prompt A của Lab 6 Web Application Development (UIT). Sinh viên Thái Nguyễn Thanh Phú, MSSV 24521364.
 
-Ứng dụng minh họa đăng ký, đăng nhập và đăng xuất bằng email/password. Prompt A cung cấp biểu mẫu HTML tối thiểu để kiểm chứng nền tảng xác thực. Giao diện hoàn chỉnh thuộc prompt sau.
+Ứng dụng hỗ trợ đăng ký, đăng nhập, xem hồ sơ và đăng xuất bằng tài khoản email/password. Prompt A xây dựng nền tảng xác thực. Prompt B bổ sung giao diện Campus Connect, biểu mẫu có phản hồi lỗi tại trường và kiểm thử trình duyệt.
 
 ## Chạy ứng dụng
 
@@ -27,22 +27,22 @@ Tài liệu API được đối chiếu khi triển khai. [React createRoot](htt
 
 ## Kiến trúc
 
+Sơ đồ độc lập có tại [docs/architecture.mmd](docs/architecture.mmd).
+
 ```mermaid
 flowchart LR
-    Entry["React createRoot + StrictMode"] --> Provider["AuthProvider"]
-    Entry --> App["App + native dialog"]
-    App --> Context["AuthContext / useAuth"]
-    Provider --> Context
-    App --> Zod["Zod schemas"]
-    Provider --> Service["Auth service"]
-    Service --> Zod
-    Service --> SDK["Firebase Modular Auth"]
-    Config["Vite env / Firebase initialization"] --> SDK
-    SDK --> Target["Auth Emulator hoặc Firebase live"]
-    SDK -->|"onAuthStateChanged"| Provider
+    User["User"] --> UI["Authentication UI"]
+    UI --> Zod["Zod validation"]
+    Zod -->|"Valid credentials"| Service["Firebase Auth service"]
+    Zod -->|"Field errors"| UI
+    Service -->|"onAuthStateChanged"| Provider["Auth state provider"]
+    Provider -->|"AuthContext / useAuth"| Updated["Updated UI"]
+    Updated -->|"Sign out"| Service
 ```
 
 Observer được đăng ký trong effect của provider. StrictMode chạy thêm một chu kỳ setup và cleanup khi phát triển. Form quản lý trường nhập liệu riêng. Login yêu cầu mật khẩu khác rỗng để hỗ trợ tài khoản đã tạo. Registration yêu cầu tối thiểu tám ký tự, có chữ và số, cùng xác nhận khớp.
+
+Dialog dùng `showModal()` và `close()` cùng cơ chế giới hạn focus nguyên bản của trình duyệt. Tab di chuyển giữa các trường và nút trong dialog. Escape hoặc Cancel trả focus về nút mở. Sau khi xác thực thành công, focus chuyển về tiêu đề khu vực tài khoản vì nút mở được thay bằng hồ sơ. Khi submit, Zod chặn dữ liệu sai trước khi gọi Firebase và liên kết lỗi với từng input. Trong lúc chờ Firebase, form khóa lần submit tiếp theo.
 
 ## Kiểm chứng
 
@@ -58,7 +58,7 @@ npm run test:emulator
 
 `test:browser` chạy với cấu hình Firebase trống. `test:emulator` tự khởi động Auth Emulator và tạo tài khoản fixture duy nhất trong mỗi lần chạy, không cần Firebase project thật.
 
-### Kết quả thực thi
+### Kết quả thực thi Prompt A
 
 Môi trường Windows, Node.js 24.13.1, React 19.3.1, Vite 8.4.4, TypeScript 5.9.3, Firebase SDK 13.5.1 và Zod 4.6.7.
 
@@ -73,3 +73,29 @@ Môi trường Windows, Node.js 24.13.1, React 19.3.1, Vite 8.4.4, TypeScript 5.
 | `npm audit --omit=dev` | Không phát hiện lỗ hổng ở dependency runtime tại thời điểm chạy. |
 
 Firebase live chưa được kiểm thử. Audit đầy đủ báo 7 mục mức moderate trong cây phụ thuộc phát triển của Firebase CLI dùng cho emulator.
+
+## Ảnh chụp Prompt B
+
+Ảnh được chụp bằng Playwright trên Chromium khi chạy ứng dụng với Firebase Auth Emulator.
+
+| Màn hình | Ảnh |
+| --- | --- |
+| Trang chính | [Desktop](docs/screenshots/main-interface.png) · [Mobile](docs/screenshots/main-mobile.png) |
+| Đăng nhập | [Dialog](docs/screenshots/login-modal.png) |
+| Đăng ký | [Desktop](docs/screenshots/registration-modal.png) · [Mobile](docs/screenshots/registration-mobile.png) |
+| Lỗi kiểm tra dữ liệu | [Email, mật khẩu và xác nhận](docs/screenshots/validation-errors.png) |
+| Hồ sơ đã xác thực | [Tài khoản fixture](docs/screenshots/authenticated-profile.png) |
+
+Để chụp lại, đặt `CAPTURE_SCREENSHOTS=true` rồi chạy `npm run test:emulator`. Ảnh hero [campus.webp](src/assets/campus.webp) do ImageGen tích hợp tạo. Prompt yêu cầu ảnh ngang thư viện đại học Đông Nam Á hiện đại, mặt kính và gạch nung, ánh sáng chiều, tán cây, vài sinh viên ở xa, bố cục nhấn bên phải và không có chữ hay logo.
+
+### Kết quả thực thi Prompt B
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Typecheck, lint và production build | Cả ba lệnh thoát với mã 0. |
+| Vitest | 9/9 đạt. Bao gồm schema và kiểm tra observer trong StrictMode khi nhập, gửi dữ liệu sai và unmount. jsdom mô phỏng riêng lời gọi mở dialog. |
+| Playwright smoke | 1/1 đạt với cấu hình Firebase trống. |
+| Playwright + Firebase Auth Emulator | 3/3 đạt. Kiểm tra 1440, 768 và 390 px, thứ tự Tab, Escape, focus, lỗi inline, lỗi Firebase, chặn submit trùng và toàn bộ luồng đăng ký/đăng nhập/đăng xuất. Bài kiểm thử bố cục và bàn phím không ghi nhận lỗi console hay page error. |
+| Lighthouse 13.9.1 Accessibility | 100/100 trên trang chính ở trạng thái signed out khi chạy với Auth Emulator. Kết quả chỉ phản ánh các kiểm tra tự động của Lighthouse tại màn hình đó. [Cách Lighthouse tính điểm](https://developer.chrome.com/docs/lighthouse/accessibility/scoring). |
+
+Firebase live chưa được xác minh.
