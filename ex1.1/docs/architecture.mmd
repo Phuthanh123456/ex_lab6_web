@@ -1,0 +1,15 @@
+flowchart LR
+    Client["Client scaffold / authenticated caller"]
+    Auth["Firebase Auth"]
+    Middleware["Express verifyFirebaseToken"]
+    Router["Upload route + Zod"]
+    Signer["AWS SDK v3 presigner"]
+    Mongo["MongoDB<br/>UploadGrant and Post metadata"]
+    Storage["S3 / R2-compatible object storage"]
+    Client -.->|"Obtain ID token"| Auth
+    Client -->|"POST /api/uploads/presign<br/>Bearer + MIME + size"| Middleware
+    Middleware -->|"Verified UID"| Router
+    Router -->|"Immutable key + signed PUT headers"| Signer
+    Signer -->|"Persist owner, key, size and expiry"| Mongo
+    Router -->|"201: uploadId, uploadUrl, headers, expiresAt"| Client
+    Client -.->|"Direct PUT: binary<br/>Frontend flow in Prompt B"| Storage
